@@ -65,7 +65,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
         </p>
         <Link
           href="/sign-in"
-          className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="mt-7 inline-flex h-12 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           Go to sign in
         </Link>

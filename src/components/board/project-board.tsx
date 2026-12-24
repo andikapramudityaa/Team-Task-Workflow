@@ -254,7 +254,7 @@ export function ProjectBoard({
           <Button
             type="button"
             onClick={() => setDialog({ mode: "create", status: "TODO" })}
-            className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+            className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
           >
             <Plus className="size-4" />
             New task

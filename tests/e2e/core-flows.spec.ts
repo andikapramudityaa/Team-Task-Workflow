@@ -1,6 +1,45 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
+
+async function expectNoSeriousA11yViolations(page: Page, label: string) {
+  // Let enter/exit animations finish so contrast checks measure settled colors.
+  await page.waitForTimeout(350);
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const serious = results.violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.slice(0, 3).map((node) => ({
+        target: node.target.join(" "),
+        html: node.html,
+        summary: node.failureSummary,
+      })),
+    }));
+  expect(serious, `${label} serious accessibility violations`).toEqual([]);
+}
+
+async function chooseOption(
+  page: Page,
+  dialog: Locator,
+  label: string,
+  option: string,
+) {
+  await dialog.getByLabel(label, { exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
+async function chooseDate(page: Page, dialog: Locator, isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const display = `${month}/${day}/${year}`;
+  await dialog.getByLabel(/^Due date:/).click();
+  await page.locator(`[data-day="${display}"]`).click();
+}
 
 const owner = {
   name: "Andika Pramuditya",
@@ -15,6 +54,7 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
   await page.goto("/");
   await expect(page).toHaveURL(/\/setup$/);
   await expect(page.getByRole("heading", { name: "Set up your workspace" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "setup page");
 
   await page.getByLabel("Your name").fill(owner.name);
   await page.getByLabel("Email").fill(owner.email);
@@ -25,6 +65,7 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await expect(page.getByText("No projects yet")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "empty projects page");
 
   // Sidebar can collapse and expand, and the preference survives a reload.
   const aside = page.locator("aside[data-collapsed]");
@@ -44,6 +85,7 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
   await expect
     .poll(async () => page.locator("html").getAttribute("class"))
     .not.toBe(beforeClass);
+  await expectNoSeriousA11yViolations(page, "projects page in dark mode");
 
   // Create a project.
   await page.getByRole("button", { name: "New project" }).click();
@@ -82,6 +124,7 @@ test("owner creates an invite link and a member joins", async ({ page, browser }
   await page.goto("/team");
   await expect(page.getByRole("heading", { name: "Team", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Create invite link" }).click();
+  await expectNoSeriousA11yViolations(page, "team page");
   const inviteInput = page.getByRole("textbox", { name: "Invite link" });
   await expect(inviteInput).toBeVisible();
   inviteUrl = await inviteInput.inputValue();
@@ -125,6 +168,7 @@ test("invite is single-use and the owner sees the new member", async ({ page, br
 
   // Owner sees the joined member and the retired invite.
   await page.goto("/sign-in");
+  await expectNoSeriousA11yViolations(page, "sign-in page");
   await page.getByLabel("Email").fill(owner.email);
   await page.getByLabel("Password").fill(owner.password);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -164,10 +208,10 @@ test("project board: task CRUD, status move, drag and reload persistence", async
   let dialog = page.getByRole("dialog");
   await dialog.getByLabel("Title").fill("Build onboarding checklist");
   await dialog.getByLabel(/Description/).fill("Five clear steps for new teams.");
-  await dialog.getByLabel("Status").selectOption("TODO");
-  await dialog.getByLabel("Priority").selectOption("HIGH");
-  await dialog.getByLabel("Assignee").selectOption({ label: "Maya Chen" });
-  await dialog.getByLabel("Due date").fill("2026-12-28");
+  await chooseOption(page, dialog, "Status", "To Do");
+  await chooseOption(page, dialog, "Priority", "High");
+  await chooseOption(page, dialog, "Assignee", "Maya Chen");
+  await chooseDate(page, dialog, "2026-12-28");
   await dialog.getByRole("button", { name: "Create task" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -191,9 +235,9 @@ test("project board: task CRUD, status move, drag and reload persistence", async
   dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Task details" })).toBeVisible();
   await dialog.getByLabel("Title").fill("Refine onboarding checklist");
-  await dialog.getByLabel("Status").selectOption("IN_PROGRESS");
-  await dialog.getByLabel("Priority").selectOption("URGENT");
-  await dialog.getByLabel("Due date").fill("2026-12-27");
+  await chooseOption(page, dialog, "Status", "In progress");
+  await chooseOption(page, dialog, "Priority", "Urgent");
+  await chooseDate(page, dialog, "2026-12-27");
   await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -202,8 +246,15 @@ test("project board: task CRUD, status move, drag and reload persistence", async
   await expect(progressColumn.getByText("Urgent")).toBeVisible();
   await expect(progressColumn.getByText("Dec 27")).toBeVisible();
   await expect(todoColumn.getByText("Refine onboarding checklist")).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page, "board page");
 
-  // Drag the Backlog task into Done.
+  // Open the modal and scan it with the custom dropdowns and date picker.
+  await page.getByRole("button", { name: "Open task Refine onboarding checklist" }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Task details" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "task modal");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const handle = page.getByRole("button", { name: "Move task Write launch notes" });
   const doneColumn = page.getByRole("region", { name: "Done column" });
   const handleBox = await handle.boundingBox();
@@ -261,7 +312,7 @@ test("member can manage projects and tasks", async ({ page }) => {
   await page.getByRole("button", { name: "New task" }).click();
   let dialog = page.getByRole("dialog");
   await dialog.getByLabel("Title").fill("Member-owned task");
-  await dialog.getByLabel("Priority").selectOption("LOW");
+  await chooseOption(page, dialog, "Priority", "Low");
   await dialog.getByRole("button", { name: "Create task" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
@@ -271,7 +322,7 @@ test("member can manage projects and tasks", async ({ page }) => {
   await page.getByRole("button", { name: "Open task Member-owned task" }).click();
   dialog = page.getByRole("dialog");
   await dialog.getByLabel("Title").fill("Member-updated task");
-  await dialog.getByLabel("Status").selectOption("DONE");
+  await chooseOption(page, dialog, "Status", "Done");
   await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
@@ -290,4 +341,66 @@ test("member can manage projects and tasks", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Delete project" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete project" }).click();
   await expect(page.getByText("No projects yet")).toBeVisible();
+});
+
+test("mobile: board scrolls horizontally and task dialog is full-screen", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(owner.email);
+  await page.getByLabel("Password").fill(owner.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+
+  await page.getByRole("button", { name: "New project" }).click();
+  const projectDialog = page.getByRole("dialog");
+  await projectDialog.getByLabel("Project name").fill("Mobile Board");
+  await projectDialog.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByRole("heading", { name: "Mobile Board" })).toBeVisible();
+  await page.getByRole("link", { name: "Open board" }).click();
+  await expect(page.getByRole("heading", { name: "Mobile Board" })).toBeVisible();
+
+  // Page itself does not overflow; the board region scrolls horizontally.
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(pageOverflow).toBeLessThanOrEqual(1);
+
+  await page.getByRole("button", { name: "Add task to Backlog" }).click();
+  const dialog = page.getByRole("dialog");
+  await page.waitForTimeout(300);
+  const box = await dialog.boundingBox();
+  expect(box).not.toBeNull();
+  if (!box) return;
+  expect(box.width).toBeGreaterThanOrEqual(388);
+  expect(box.height).toBeGreaterThanOrEqual(840);
+  expect(box.x).toBeLessThanOrEqual(1);
+  expect(box.y).toBeLessThanOrEqual(1);
+
+  await dialog.getByLabel("Title").fill("Mobile task");
+  await dialog.getByRole("button", { name: "Create task" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const backlog = page.getByRole("region", { name: "Backlog column" });
+  await expect(backlog.getByText("Mobile task")).toBeVisible();
+
+  // Open it again and use the custom priority dropdown on mobile.
+  await page.getByRole("button", { name: "Open task Mobile task" }).click();
+  const mobileDialog = page.getByRole("dialog");
+  await expect(mobileDialog.getByRole("heading", { name: "Task details" })).toBeVisible();
+  await chooseOption(page, mobileDialog, "Priority", "High");
+  await mobileDialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(backlog.getByText("High")).toBeVisible();
+
+  await page.goto("/projects");
+  await page.getByRole("button", { name: "Actions for Mobile Board" }).click();
+  await page.getByRole("menuitem", { name: "Delete project" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete project" }).click();
+  await expect(page.getByText("No projects yet")).toBeVisible();
+  await context.close();
 });

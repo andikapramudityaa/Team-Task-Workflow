@@ -114,7 +114,7 @@ function ProjectForm({
         <Button
           type="submit"
           disabled={pending}
-          className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+          className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
         >
           {pending ? "Saving…" : mode === "create" ? "Create project" : "Save changes"}
         </Button>
@@ -175,7 +175,7 @@ export function CreateProjectDialog() {
       <Button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+        className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
       >
         <Plus className="size-4" />
         New project

@@ -57,7 +57,7 @@ export function SignInForm() {
       <Button
         type="submit"
         disabled={pending}
-        className="h-12 w-full rounded-md text-sm font-semibold shadow-xs transition-colors hover:bg-primary/90"
+        className="h-12 w-full rounded-md text-sm font-semibold shadow-xs transition-colors hover:bg-primary-hover"
       >
         {pending ? "Signing in…" : "Sign in"}
       </Button>

@@ -65,7 +65,7 @@ export default async function TeamPage() {
           <form action={createInviteAction}>
             <Button
               type="submit"
-              className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+              className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
             >
               <Plus className="size-4" />
               {activeInvite ? "Create new link" : "Create invite link"}

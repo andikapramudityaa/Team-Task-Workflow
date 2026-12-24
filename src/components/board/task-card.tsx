@@ -35,8 +35,8 @@ export function TaskCardContent({ task, assignee, onOpen }: TaskCardContentProps
         type="button"
         onClick={onOpen}
         className="block w-full cursor-pointer rounded-[18px] p-3.5 pr-10 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-        aria-label={`Open task ${task.title}`}
       >
+        <span className="sr-only">Open task </span>
         <span className="line-clamp-2 block text-sm leading-[1.35] font-semibold text-foreground">
           {task.title}
         </span>

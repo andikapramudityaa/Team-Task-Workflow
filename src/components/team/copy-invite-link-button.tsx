@@ -18,7 +18,7 @@ export function CopyInviteLinkButton({ url }: { url: string }) {
     <Button
       type="button"
       onClick={copy}
-      className="h-11 shrink-0 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+      className="h-11 shrink-0 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
     >
       <Copy className="size-4" />
       Copy link

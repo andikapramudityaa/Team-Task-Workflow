@@ -2,7 +2,7 @@
 
 A calm, focused web app for small teams to manage projects and move work through a clear workflow.
 
-**Current milestone:** Phase 3 — Board & tasks. Sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, collapsible sidebar, and the five-column Kanban board with task CRUD, modal editing, and drag/drop persistence are ready. Hardening and polish land in Phase 4.
+**Current milestone:** Phase 4 — Hardening complete. The full MVP is built: sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, collapsible sidebar, and the five-column Kanban board with task CRUD, modal editing, drag/drop persistence, custom controls, loading/error states, and automated accessibility checks.
 
 ## Stack
 
@@ -89,7 +89,7 @@ Open <http://localhost:3000>.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Vitest unit + migration tests |
-| `npm run test:e2e` | Playwright core flow tests (run `npm run build` first; requires Chromium) |
+| `npm run test:e2e` | Playwright core + mobile + accessibility flow tests (run `npm run build` first; requires Chromium) |
 | `npm run db:generate` | Generate a Drizzle migration from schema changes |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Seed the owner workspace (skips if one exists) |
@@ -104,6 +104,8 @@ Open <http://localhost:3000>.
 - **Projects:** create, edit, and delete projects through modal dialogs; all workspace members can manage projects and tasks.
 - **Board:** `/projects/[projectId]` shows the five fixed workflow columns (Backlog, To Do, In progress, In review, Done). Columns scroll horizontally on smaller screens.
 - **Tasks:** create, edit, move, reorder, and delete tasks. Fields: title, description, status, priority (Low/Medium/High/Urgent), assignee (workspace members or unassigned), and optional due date. Task details open in a centered desktop modal or a full-screen mobile dialog.
+- **Custom controls only:** status, priority, and assignee use custom listbox dropdowns; due dates use a custom calendar popover. No native `<select>` or browser date picker is used. Project actions and delete confirmations use custom menus and modal dialogs.
+- **Hardening:** route-level loading skeletons for projects, team, and the board; error boundary and custom not-found pages; visible focus rings; reduced-motion-safe transitions; WCAG AA hover tokens; axe accessibility scans for light and dark modes (no serious/critical violations).
 - **Drag and drop:** `@dnd-kit` pointer and keyboard sensors with optimistic local updates and rollback + toast on server failure. Status can also be changed from the task modal as a keyboard-friendly fallback.
 - **Sidebar:** desktop sidebar collapses to a 76 px icon rail and expands to 240 px; the preference persists in `localStorage` (`teamwork.sidebar-collapsed`).
 - **Theme:** light/dark toggle powered by the pinned Enterprise Mod 2 tokens.
@@ -142,16 +144,17 @@ To restore, stop the app, copy a backup file over the SQLite database file, and 
 src/app/(auth)/           setup, sign-in, invite acceptance
 src/app/(app)/            protected shell, projects, project board, team + server actions
 src/app/api/              Auth.js + health endpoints
-src/components/board/     Kanban board, task cards, task modal, drag/drop
+src/components/board/     Kanban board, task cards, custom select/date picker, task modal
 src/components/projects/  project cards + modal dialogs
 src/components/team/      invite copy button
+src/components/ui/        shadcn/ui primitives incl. custom select, popover, calendar
 src/components/ui/        shadcn/ui primitives
 src/components/layout/    collapsible app shell
 src/db/                   Drizzle schema + SQLite client
 src/lib/                  auth context/actions, validation, permissions, password, paths
 drizzle/                  Generated SQL migrations
 scripts/                  migrate / seed / backup / e2e-server scripts
-tests/e2e/                Playwright flows
+tests/e2e/                Playwright flows, mobile layout, axe scans
 Containerfile             Multi-stage Podman image build
 compose.yaml              Podman Compose service + named volume
 ```

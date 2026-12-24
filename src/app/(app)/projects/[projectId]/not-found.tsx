@@ -15,7 +15,7 @@ export default function ProjectNotFound() {
       </p>
       <Link
         href="/projects"
-        className="mt-6 inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        className="mt-6 inline-flex h-11 items-center justify-center rounded-md bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
       >
         Back to projects
       </Link>

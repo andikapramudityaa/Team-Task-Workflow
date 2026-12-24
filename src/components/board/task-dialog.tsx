@@ -35,12 +35,21 @@ import {
   TASK_STATUS_LABELS,
 } from "@/lib/tasks";
 import type { BoardMember } from "@/components/board/task-card";
+import { DueDatePicker } from "@/components/board/due-date-picker";
+import { TaskSelect } from "@/components/board/task-select";
 
 const inputClass =
   "h-11 rounded-md border-border bg-card px-4 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
-const selectClass =
-  "h-11 w-full rounded-md border border-border bg-card px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
 const labelClass = "text-xs font-semibold text-foreground";
+
+const statusOptions = TASK_STATUSES.map((status) => ({
+  value: status,
+  label: TASK_STATUS_LABELS[status],
+}));
+const priorityOptions = TASK_PRIORITIES.map((priority) => ({
+  value: priority,
+  label: TASK_PRIORITY_LABELS[priority],
+}));
 
 function TaskForm({
   mode,
@@ -67,6 +76,14 @@ function TaskForm({
     action,
     undefined,
   );
+  const [status, setStatus] = useState<TaskStatus>(task?.status ?? defaultStatus);
+  const [priority, setPriority] = useState<TaskPriority>(task?.priority ?? "MEDIUM");
+  const [assigneeId, setAssigneeId] = useState<string>(task?.assigneeId ?? "unassigned");
+
+  const assigneeOptions = [
+    { value: "unassigned", label: "Unassigned" },
+    ...members.map((member) => ({ value: member.id, label: member.name })),
+  ];
 
   useEffect(() => {
     if (state?.ok) {
@@ -118,67 +135,49 @@ function TaskForm({
           <Label htmlFor={fieldId("status")} className={labelClass}>
             Status
           </Label>
-          <select
+          <TaskSelect
             id={fieldId("status")}
             name="status"
-            defaultValue={task?.status ?? defaultStatus}
-            className={selectClass}
-          >
-            {TASK_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {TASK_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
+            value={status}
+            options={statusOptions}
+            onValueChange={(value) => setStatus(value as TaskStatus)}
+          />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor={fieldId("priority")} className={labelClass}>
             Priority
           </Label>
-          <select
+          <TaskSelect
             id={fieldId("priority")}
             name="priority"
-            defaultValue={task?.priority ?? ("MEDIUM" as TaskPriority)}
-            className={selectClass}
-          >
-            {TASK_PRIORITIES.map((priority) => (
-              <option key={priority} value={priority}>
-                {TASK_PRIORITY_LABELS[priority]}
-              </option>
-            ))}
-          </select>
+            value={priority}
+            options={priorityOptions}
+            onValueChange={(value) => setPriority(value as TaskPriority)}
+          />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor={fieldId("assignee")} className={labelClass}>
             Assignee
           </Label>
-          <select
+          <TaskSelect
             id={fieldId("assignee")}
             name="assigneeId"
-            defaultValue={task?.assigneeId ?? "unassigned"}
-            className={selectClass}
-          >
-            <option value="unassigned">Unassigned</option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
+            value={assigneeId}
+            options={assigneeOptions}
+            onValueChange={setAssigneeId}
+          />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor={fieldId("dueDate")} className={labelClass}>
             Due date
           </Label>
-          <Input
+          <DueDatePicker
             id={fieldId("dueDate")}
             name="dueDate"
-            type="date"
-            defaultValue={task?.dueDate ?? ""}
-            className={inputClass}
+            defaultValue={task?.dueDate ?? null}
           />
         </div>
       </div>
@@ -215,7 +214,7 @@ function TaskForm({
           <Button
             type="submit"
             disabled={pending}
-            className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary/90"
+            className="h-11 rounded-md px-4 text-[13px] font-semibold shadow-xs hover:bg-primary-hover"
           >
             {pending ? "Saving…" : mode === "edit" ? "Save changes" : "Create task"}
           </Button>

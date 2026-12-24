@@ -90,7 +90,7 @@ export function SetupForm() {
       <Button
         type="submit"
         disabled={pending}
-        className="h-12 w-full rounded-md text-sm font-semibold shadow-xs transition-colors hover:bg-primary/90"
+        className="h-12 w-full rounded-md text-sm font-semibold shadow-xs transition-colors hover:bg-primary-hover"
       >
         {pending ? "Creating workspace…" : "Create workspace"}
       </Button>
