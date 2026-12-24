@@ -4,6 +4,14 @@ A calm, focused web app for small teams to manage projects and move work through
 
 **Current milestone:** Phase 4 — Hardening complete. The full MVP is built: sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, collapsible sidebar, and the five-column Kanban board with task CRUD, modal editing, drag/drop persistence, custom controls, loading/error states, and automated accessibility checks.
 
+## Screenshots
+
+| Sign in | Projects |
+| --- | --- |
+| ![Sign in screen](docs/screenshots/sign-in-light.png) | ![Projects page](docs/screenshots/projects-light.png) |
+| **Kanban board** | **Task details (dark)** |
+| ![Kanban board with workflow stages](docs/screenshots/board-light.png) | ![Task details modal in dark mode](docs/screenshots/task-modal-dark.png) |
+
 ## Stack
 
 - Next.js 16 App Router + TypeScript
