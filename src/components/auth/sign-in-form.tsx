@@ -22,7 +22,7 @@ export function SignInForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="you@northstar.studio"
+          placeholder="you@graven.dev"
           required
           aria-invalid={state?.error ? true : undefined}
           className="h-12 rounded-md border-border bg-card px-4 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"

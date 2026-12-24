@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
+
+export const dynamic = "force-dynamic";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { memberships, workspaces } from "@/db/schema";

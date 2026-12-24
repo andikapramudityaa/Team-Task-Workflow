@@ -2,7 +2,7 @@
 
 A calm, focused web app for small teams to manage projects and move work through a clear workflow.
 
-**Current milestone:** Phase 1 — Foundation. The app shell, theme, SQLite database, migrations, owner seed, and credential sign-in are ready. Project CRUD, invites, and the Kanban board land in later phases.
+**Current milestone:** Phase 2 — Team & projects. Sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, and a collapsible sidebar are ready. The Kanban board and tasks land in Phase 3.
 
 ## Stack
 
@@ -10,7 +10,7 @@ A calm, focused web app for small teams to manage projects and move work through
 - Tailwind CSS v4 + shadcn/ui primitives (Base Nova)
 - SQLite + Drizzle ORM + `better-sqlite3`
 - Auth.js v5 Credentials provider (JWT sessions, bcrypt password hashes)
-- Vitest for unit and migration tests
+- Vitest for unit/migration tests + Playwright for end-to-end flows
 - Podman for building and running the app container
 
 > Auth.js Credentials does not support adapter-backed database sessions. This app uses JWT sessions with bcrypt hashes stored in the `users` table; no Auth.js adapter tables are required.
@@ -25,7 +25,7 @@ cp .env.example .env
 podman-compose up --build -d
 ```
 
-Open <http://localhost:3000> and sign in with the seeded owner credentials from `.env` (defaults: `owner@northstar.studio` / `password123`).
+Open <http://localhost:3000> and sign in with the seeded owner credentials from `.env` (defaults: `owner@graven.dev` / `password123`).
 
 ```bash
 podman-compose logs -f app   # follow logs
@@ -46,10 +46,10 @@ podman run -d --name team-workflow \
   -e AUTH_SECRET='replace-with-a-long-random-secret-at-least-32-chars' \
   -e AUTH_TRUST_HOST=true \
   -e DATABASE_URL=file:/data/app.db \
-  -e SEED_OWNER_EMAIL=owner@northstar.studio \
+  -e SEED_OWNER_EMAIL=owner@graven.dev \
   -e SEED_OWNER_PASSWORD=password123 \
   -e SEED_OWNER_NAME='Andika Pramuditya' \
-  -e SEED_WORKSPACE_NAME='Northstar Studio' \
+  -e SEED_WORKSPACE_NAME='Graven' \
   localhost/team-workflow:dev
 ```
 
@@ -60,6 +60,10 @@ curl http://localhost:3000/api/health
 podman logs -f team-workflow
 podman stop team-workflow
 ```
+
+### First-run without seeding
+
+If you run the image with `SEED_OWNER_EMAIL` unset and an empty volume, `/` redirects to `/setup` so the first owner can create the Graven workspace through the UI. After that, onboarding is invite-only.
 
 ## Local development (optional)
 
@@ -84,11 +88,21 @@ Open <http://localhost:3000>.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Vitest unit + migration tests |
+| `npm run test:e2e` | Playwright core flow tests (run `npm run build` first; requires Chromium) |
 | `npm run db:generate` | Generate a Drizzle migration from schema changes |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Seed the owner workspace (skips if one exists) |
 | `npm run db:setup` | Migrate + seed |
 | `npm run db:backup` | Online SQLite backup via `better-sqlite3` |
+
+### Implemented flows
+
+- **First-run setup:** `/setup` creates the owner account and workspace, then signs in.
+- **Sign in / sign out:** credentials with bcrypt hashes and JWT sessions.
+- **Team:** owner creates one active copy-link invite (single use, 7-day expiry); new members sign up at `/invite/[token]`. Members can view the team list; only the owner manages invites.
+- **Projects:** create, edit, and delete projects through modal dialogs; all workspace members can manage projects and tasks.
+- **Sidebar:** desktop sidebar collapses to a 76 px icon rail and expands to 240 px; the preference persists in `localStorage` (`teamwork.sidebar-collapsed`).
+- **Theme:** light/dark toggle powered by the pinned Enterprise Mod 2 tokens.
 
 ## Environment variables
 
@@ -96,11 +110,12 @@ Open <http://localhost:3000>.
 |---|---|---|
 | `AUTH_SECRET` | Yes | Auth.js secret; use a long random value (`openssl rand -base64 32`) |
 | `AUTH_TRUST_HOST` | Container | Set to `true` when not behind Auth.js auto-detection |
+| `APP_URL` | No | Public base URL for generated invite links (otherwise derived from request headers) |
 | `DATABASE_URL` | No | SQLite URL. Local default `file:./data/app.db`; container `file:/data/app.db` |
-| `SEED_OWNER_EMAIL` | No | Enables owner seeding when set. Default `owner@northstar.studio` |
+| `SEED_OWNER_EMAIL` | No | Enables owner seeding when set. Default `owner@graven.dev` |
 | `SEED_OWNER_PASSWORD` | No | Seeded owner password, min 8 chars. Default `password123` |
 | `SEED_OWNER_NAME` | No | Seeded owner display name |
-| `SEED_WORKSPACE_NAME` | No | Seeded workspace name |
+| `SEED_WORKSPACE_NAME` | No | Seeded workspace name. Default `Graven` |
 | `BACKUP_DESTINATION` | No | Override the backup file path |
 
 ## Backups
@@ -120,14 +135,18 @@ To restore, stop the app, copy a backup file over the SQLite database file, and 
 ## Project layout
 
 ```text
-src/app/(auth)/sign-in/   Sign-in route
-src/app/(app)/            Protected app shell + projects/team placeholders
+src/app/(auth)/           setup, sign-in, invite acceptance
+src/app/(app)/            protected shell, projects, team + server actions
 src/app/api/              Auth.js + health endpoints
-src/components/           shadcn/ui primitives, auth, layout, theme
+src/components/projects/  project cards + modal dialogs
+src/components/team/      invite copy button
+src/components/ui/        shadcn/ui primitives
+src/components/layout/    collapsible app shell
 src/db/                   Drizzle schema + SQLite client
-src/lib/                  auth helpers, validation, permissions, password, paths
+src/lib/                  auth context/actions, validation, permissions, password, paths
 drizzle/                  Generated SQL migrations
-scripts/                  migrate / seed / backup scripts
+scripts/                  migrate / seed / backup / e2e-server scripts
+tests/e2e/                Playwright flows
 Containerfile             Multi-stage Podman image build
 compose.yaml              Podman Compose service + named volume
 ```

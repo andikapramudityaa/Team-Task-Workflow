@@ -10,10 +10,10 @@ const dbPath = filePath === ":memory:" || path.isAbsolute(filePath) ? filePath :
 
 if (dbPath !== ":memory:") fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
-const email = (process.env.SEED_OWNER_EMAIL ?? "owner@northstar.studio").trim().toLowerCase();
+const email = (process.env.SEED_OWNER_EMAIL ?? "owner@graven.dev").trim().toLowerCase();
 const password = process.env.SEED_OWNER_PASSWORD ?? "password123";
 const name = (process.env.SEED_OWNER_NAME ?? "Andika Pramuditya").trim();
-const workspaceName = (process.env.SEED_WORKSPACE_NAME ?? "Northstar Studio").trim();
+const workspaceName = (process.env.SEED_WORKSPACE_NAME ?? "Graven").trim();
 
 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("SEED_OWNER_EMAIL must be a valid email address.");
 if (password.length < 8) throw new Error("SEED_OWNER_PASSWORD must be at least 8 characters.");

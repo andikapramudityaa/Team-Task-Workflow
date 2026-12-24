@@ -1,6 +1,6 @@
 # Team Task & Workflow Management — Project Plan
 
-> **Status:** Phase 1 foundation built — awaiting review · 2026-12-24
+> **Status:** Phase 2 team & projects built — awaiting review · 2026-12-24
 >
 > **Delivery rule:** design in Penpot first, get the design approved, then build. No application code starts before the Phase 0 gate is signed off.
 
@@ -96,6 +96,11 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 **Member:** open invite link → sign up → join workspace → open project → move task across columns → edit task in modal.  
 **Owner:** team page → create/copy invite link; member list reflects the joined member.
 
+### Post-review amendments
+
+- **Branding:** use **graven.dev** — workspace name `Graven`, emails on `@graven.dev`, invite links on `graven.dev`.
+- **Desktop sidebar:** collapsible to a 76 px icon rail and expandable to 240 px; toggle in the sidebar header and persist the preference locally. Mobile keeps the top bar + tab navigation.
+
 ### Phase 0 exit criteria
 
 - All screens above exist for light and dark mode, using the exact theme tokens.
@@ -115,7 +120,7 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 - **Deployment constraint:** one Node.js process with a persistent disk/volume for the SQLite file. If serverless or multi-instance hosting is required, migrate the Drizzle schema to Postgres before launch.
 - **Auth:** Auth.js Credentials provider with bcrypt password hashes. Auth.js requires JWT sessions for Credentials, so no database sessions or adapter tables are used.
 - **Validation:** Zod on every mutation; permissions enforced server-side on every read/write.
-- **Testing:** Vitest + React Testing Library for logic/components; Playwright for the core end-to-end flow.
+- **Testing:** Vitest for logic, validation, and migration tests; Playwright for core end-to-end flows.
 - **Runtime packaging:** Podman multi-stage `Containerfile` + `compose.yaml`; single Node.js service with a persistent SQLite volume at `/data`, entrypoint migrations, and idempotent owner seeding.
 
 ### Theme implementation
@@ -198,4 +203,4 @@ Approved 2026-12-24. Section 3 decisions are confirmed, including the SQLite + D
 - [x] Penpot screen list covers everything needed for the MVP.
 - [x] Phase 0 design gate and acceptance criteria are clear.
 
-Next action: **review the Phase 1 foundation, then continue to Phase 2 — team & projects**.
+Next action: **review the Phase 2 team & projects build, then continue to Phase 3 — board & tasks**.

@@ -10,10 +10,11 @@ services:
       DATABASE_URL: file:/data/app.db
       AUTH_SECRET: ${AUTH_SECRET:-local-dev-secret-change-before-production-32chars}
       AUTH_TRUST_HOST: "true"
-      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@northstar.studio}
+      APP_URL: ${APP_URL:-}
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@graven.dev}
       SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-password123}
       SEED_OWNER_NAME: ${SEED_OWNER_NAME:-Andika Pramuditya}
-      SEED_WORKSPACE_NAME: ${SEED_WORKSPACE_NAME:-Northstar Studio}
+      SEED_WORKSPACE_NAME: ${SEED_WORKSPACE_NAME:-Graven}
     volumes:
       - team-workflow-data:/data:U
     healthcheck:
