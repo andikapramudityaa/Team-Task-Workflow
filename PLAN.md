@@ -1,6 +1,6 @@
 # Team Task & Workflow Management — Project Plan
 
-> **Status:** Draft for review · 2026-12-24
+> **Status:** Approved for Phase 0 · 2026-12-24
 >
 > **Delivery rule:** design in Penpot first, get the design approved, then build. No application code starts before the Phase 0 gate is signed off.
 
@@ -29,9 +29,9 @@ A simple web app where a small team can organize projects and move shared tasks 
 
 Custom workflows/workflow builder, comments, attachments, activity history, notifications, email delivery, real-time collaboration, subtasks, dependencies, filters/search, reports, time tracking, multi-workspace switching, SSO, audit logs, and native apps.
 
-## 3. Decisions to confirm before design starts
+## 3. Confirmed decisions
 
-| Topic | Proposed default | Alternative / note |
+| Topic | Decision | Note |
 |---|---|---|
 | Workflow | Fixed five statuses above | Custom per-project columns can wait for v1.1 |
 | Roles | `Owner` and `Member` | Add `Admin` / `Viewer` later if needed |
@@ -39,7 +39,7 @@ Custom workflows/workflow builder, comments, attachments, activity history, noti
 | Invites | Copy-link, single-use, 7-day expiry; no email sending | Email invites require an email provider |
 | Collaboration extras | No comments, attachments, or notifications in MVP | Add after the core board works |
 | Scope of editing | All members can manage projects and tasks; only the owner manages members, invites, and workspace settings | Per-project permissions can come later |
-| Stack | Next.js App Router + TypeScript, PostgreSQL + Prisma, shadcn/ui, Auth.js credentials, `@dnd-kit` | Keep a single full-stack app with no separate API service |
+| Stack | Next.js App Router + TypeScript, SQLite + Drizzle ORM + `better-sqlite3`, shadcn/ui, Auth.js credentials, `@dnd-kit` | Single Node.js instance with persistent disk; no separate API service |
 | Theme typography | Inter for UI; Merriweather only for auth/brand headings; JetBrains Mono for IDs/short technical metadata | If serif is unwanted, drop it from auth headings |
 
 ## 4. Phase 0 — Penpot design (approval gate)
@@ -109,8 +109,10 @@ Check contrast against WCAG AA during design; flag any token that fails rather t
 
 - **App:** Next.js (App Router) + TypeScript, server components for reads, server actions/route handlers for writes.
 - **UI:** Tailwind CSS + shadcn/ui + Lucide icons; `@dnd-kit` for keyboard-accessible drag and drop. No second UI kit.
-- **Data:** PostgreSQL + Prisma; local development via Docker Compose.
-- **Auth:** Auth.js credentials provider with database sessions and hashed passwords.
+- **Data:** SQLite via Drizzle ORM + `better-sqlite3`; Drizzle Kit for schema migrations. Enable WAL mode and foreign keys. No database service is needed for local development.
+- **Runtime:** Node.js runtime for auth, server actions, and database routes — not Edge runtime, because `better-sqlite3` is a native module.
+- **Deployment constraint:** one Node.js process with a persistent disk/volume for the SQLite file. If serverless or multi-instance hosting is required, migrate the Drizzle schema to Postgres before launch.
+- **Auth:** Auth.js credentials provider with Drizzle adapter, database sessions, and hashed passwords.
 - **Validation:** Zod on every mutation; permissions enforced server-side on every read/write.
 - **Testing:** Vitest + React Testing Library for logic/components; Playwright for the core end-to-end flow.
 
@@ -129,8 +131,10 @@ components/ui/          shadcn/ui primitives
 components/board/       board columns, drag/drop, task cards
 components/tasks/       task form and detail sheet
 components/layout/      sidebar, header, shell
-lib/                    auth, db, permissions, validation
-prisma/schema.prisma
+lib/                    auth, database client, permissions, validation
+db/schema.ts            Drizzle tables and relations
+db/migrations/          generated SQL migrations
+drizzle.config.ts       Drizzle Kit config
 tests/e2e/              Playwright core flows
 ```
 
@@ -145,22 +149,26 @@ tests/e2e/              Playwright core flows
 | `Project` | id, workspaceId, name, description, createdAt, updatedAt |
 | `Task` | id, projectId, title, description, status, priority, assigneeId (nullable), dueDate (nullable, date-only), position, createdAt, updatedAt |
 
-- Status enum: `BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`.
+- IDs are app-generated text keys; timestamps are stored in UTC; `dueDate` is date-only (`YYYY-MM-DD`).
+- Auth.js adapter tables (`session`, `account`, `verificationToken`) are included alongside `User`; password sign-in does not require OAuth or email setup.
+- SQLite has no native enum type: `role`, `status`, and `priority` are text columns constrained by Drizzle check constraints and Zod validation.
+- Status values: `BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`.
 - Deletes cascade from workspace → projects → tasks; deleting an assignee/user nulls `assigneeId`.
 - Moving a task updates its status and ordering in one transaction; the UI updates optimistically and rolls back with a toast on failure.
 - Only workspace members can read workspace data; only the owner can change membership, invites, and workspace settings.
+- Back up the SQLite file (and its WAL files or a `.backup` copy) as part of the documented operational setup.
 
 ## 6. Delivery phases
 
 | Phase | Work | Exit criteria |
 |---|---|---|
 | **0. Design** | Penpot foundations, components, screens, prototypes | Design approved; gate cleared |
-| **1. Foundation** | Scaffold app, theme snapshot, schema/migrations, auth, app shell, seed script | Owner can sign in; theme matches both modes; lint/typecheck/tests run |
+| **1. Foundation** | Scaffold app, theme snapshot, Drizzle SQLite schema/migrations, auth, app shell, seed script | Owner can sign in; theme matches both modes; lint/typecheck/tests run |
 | **2. Team & projects** | First-run setup, team page, copy-link invites, invite acceptance, project CRUD | Owner invites a member end-to-end; member joins and sees projects |
 | **3. Board & tasks** | Board columns, task card/order, task detail sheet, CRUD, drag/drop persistence | Core task flow works and survives reload; permission checks covered |
-| **4. Hardening** | Responsive polish, empty/loading/error states, accessibility pass, Playwright flow, README/env docs | All MVP acceptance criteria pass; app runs locally from documented setup |
+| **4. Hardening** | Responsive polish, empty/loading/error states, accessibility pass, Playwright flow, README/env/backup docs | All MVP acceptance criteria pass; app runs locally from documented setup |
 
-Production hosting and the deployment target are confirmed separately; nothing in the MVP depends on a specific host.
+Production hosting must provide a single Node.js instance with a persistent disk for the SQLite database. If the target is serverless or multi-instance, migrate the Drizzle schema to Postgres before launch.
 
 ## 7. MVP acceptance criteria
 
@@ -172,13 +180,20 @@ Production hosting and the deployment target are confirmed separately; nothing i
 - [ ] UI matches the approved Penpot design and theme in light and dark mode at desktop and mobile widths.
 - [ ] Core screens are keyboard operable, show visible focus states, and pass an automated accessibility check with no critical issues.
 - [ ] Empty, loading, error, and validation states are present; lint, typecheck, unit tests, and the core Playwright flow pass.
+- [ ] SQLite data persists across an app restart; setup, backup, and environment steps are documented.
 
-## 8. Review checklist
+## 8. License
 
-- [ ] MVP scope and out-of-scope list are right.
-- [ ] Defaults in **Decisions to confirm** are accepted or changed.
-- [ ] Theme tokens and typography plan are approved.
-- [ ] Penpot screen list covers everything needed for the MVP.
-- [ ] Phase 0 design gate and acceptance criteria are clear.
+MIT — see [LICENSE](LICENSE).
 
-Once reviewed, the next action is **Phase 0: create the Penpot design file** — not application scaffolding.
+## 9. Approval record
+
+Approved 2026-12-24. Section 3 decisions are confirmed, including the SQLite + Drizzle + `better-sqlite3` stack.
+
+- [x] MVP scope and out-of-scope list are approved.
+- [x] Decisions in **Confirmed decisions** are accepted.
+- [x] Theme tokens and typography plan are approved.
+- [x] Penpot screen list covers everything needed for the MVP.
+- [x] Phase 0 design gate and acceptance criteria are clear.
+
+Next action: **Phase 0 — create the Penpot design file**, not application scaffolding.
