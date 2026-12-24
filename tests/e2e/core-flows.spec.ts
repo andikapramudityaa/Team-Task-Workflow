@@ -98,6 +98,13 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
 
   // Edit the project from its actions menu.
   await page.getByRole("button", { name: "Actions for Website Refresh" }).click();
+  const projectMenu = page.getByRole("menu");
+  await expect(projectMenu).toBeVisible();
+  const menuBox = await projectMenu.boundingBox();
+  expect(menuBox?.width ?? 0).toBeGreaterThanOrEqual(176);
+  const deleteMenuItem = page.getByRole("menuitem", { name: "Delete project" });
+  const deleteItemBox = await deleteMenuItem.boundingBox();
+  expect(deleteItemBox?.height ?? 0).toBeLessThan(44);
   await page.getByRole("menuitem", { name: "Edit project" }).click();
   const editDialog = page.getByRole("dialog");
   await editDialog.getByLabel("Project name").fill("Website Launch");
@@ -200,8 +207,29 @@ test("project board: task CRUD, status move, drag and reload persistence", async
   const boardUrl = page.url();
   await expect(page.getByRole("heading", { name: "Launch Board" })).toBeVisible();
   for (const label of ["Backlog", "To Do", "In progress", "In review", "Done"]) {
-    await expect(page.getByRole("region", { name: `${label} column` })).toBeVisible();
+    await expect(page.getByRole("region", { name: `${label} column` })).toBeAttached();
   }
+
+  // Custom horizontal scrollbar is visible and its thumb drags the stage row.
+  const scrollViewport = page.locator('[data-slot="horizontal-scroll-viewport"]');
+  const scrollbar = page.locator('[data-slot="horizontal-scrollbar"]');
+  await expect(scrollbar).toBeVisible();
+  const thumb = page.locator('[data-slot="horizontal-scrollbar-thumb"]');
+  const thumbBox = await thumb.boundingBox();
+  if (!thumbBox) throw new Error("Could not resolve scrollbar thumb geometry.");
+  const thumbStartX = thumbBox.x + thumbBox.width / 2;
+  const thumbY = thumbBox.y + thumbBox.height / 2;
+  await page.mouse.move(thumbStartX, thumbY);
+  await page.mouse.down();
+  await page.mouse.move(thumbStartX + 160, thumbY, { steps: 10 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => scrollViewport.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(100);
+  await scrollViewport.evaluate((el) => {
+    el.scrollLeft = 0;
+  });
+  await page.waitForTimeout(100);
 
   // Create a rich task from the header flow.
   await page.getByRole("button", { name: "New task" }).click();
@@ -255,18 +283,20 @@ test("project board: task CRUD, status move, drag and reload persistence", async
   await expectNoSeriousA11yViolations(page, "task modal");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Drag the Backlog task into In progress (stages scroll horizontally on desktop now).
   const handle = page.getByRole("button", { name: "Move task Write launch notes" });
-  const doneColumn = page.getByRole("region", { name: "Done column" });
+  const dragTarget = page.getByRole("region", { name: "In progress column" });
   const handleBox = await handle.boundingBox();
-  const doneBox = await doneColumn.boundingBox();
-  if (!handleBox || !doneBox) throw new Error("Could not resolve drag geometry.");
+  const targetBox = await dragTarget.boundingBox();
+  if (!handleBox || !targetBox) throw new Error("Could not resolve drag geometry.");
   await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
   await page.mouse.down();
-  await page.mouse.move(doneBox.x + doneBox.width / 2, doneBox.y + Math.min(doneBox.height / 2, 160), {
+  await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height * 0.65, {
     steps: 12,
   });
   await page.mouse.up();
-  await expect(doneColumn.getByText("Write launch notes")).toBeVisible();
+  await expect(progressColumn.getByText("Write launch notes")).toBeVisible();
 
   // Changes survive a full reload.
   await page.reload();
@@ -274,7 +304,7 @@ test("project board: task CRUD, status move, drag and reload persistence", async
     page.getByRole("region", { name: "In progress column" }).getByText("Refine onboarding checklist"),
   ).toBeVisible();
   await expect(
-    page.getByRole("region", { name: "Done column" }).getByText("Write launch notes"),
+    page.getByRole("region", { name: "In progress column" }).getByText("Write launch notes"),
   ).toBeVisible();
 
   // Delete the task through the modal confirmation.

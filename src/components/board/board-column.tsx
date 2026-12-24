@@ -32,7 +32,7 @@ export function BoardColumn({ status, tasks, members, onOpenTask, onAddTask }: B
       ref={setNodeRef}
       aria-label={`${label} column`}
       className={cn(
-        "flex min-h-[540px] w-[286px] shrink-0 snap-start flex-col rounded-[24px] bg-muted p-2.5 transition-shadow sm:w-[300px] xl:min-h-[calc(100svh-228px)] xl:w-auto xl:min-w-0",
+        "flex min-h-[560px] w-[300px] shrink-0 flex-col rounded-[24px] bg-muted p-2.5 transition-shadow sm:w-[328px] xl:min-h-[calc(100svh-236px)]",
         isOver && "ring-2 ring-primary/40",
       )}
     >

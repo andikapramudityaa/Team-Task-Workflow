@@ -327,12 +327,19 @@ export function ProjectCard({
           >
             <MoreHorizontal className="size-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setEditOpen(true)}>
+          <DropdownMenuContent align="end" className="w-auto min-w-[180px] p-1.5">
+            <DropdownMenuItem
+              onClick={() => setEditOpen(true)}
+              className="gap-2 px-2 py-2 whitespace-nowrap"
+            >
               <Pencil className="size-4" />
               Edit project
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setDeleteOpen(true)}
+              className="gap-2 px-2 py-2 whitespace-nowrap"
+            >
               <Trash2 className="size-4" />
               Delete project
             </DropdownMenuItem>

@@ -12,7 +12,7 @@ export const TASK_STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
   BACKLOG: "bg-muted-foreground",
   TODO: "bg-accent-foreground",
   IN_PROGRESS: "bg-primary",
-  IN_REVIEW: "bg-secondary-foreground",
+  IN_REVIEW: "bg-review",
   DONE: "bg-chart-5",
 };
 

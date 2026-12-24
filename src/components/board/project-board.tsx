@@ -21,6 +21,7 @@ import { BoardColumn } from "@/components/board/board-column";
 import { TaskCardContent, type BoardMember } from "@/components/board/task-card";
 import { TaskDialog } from "@/components/board/task-dialog";
 import { Button } from "@/components/ui/button";
+import { HorizontalScrollArea } from "@/components/ui/horizontal-scroll";
 import type { TaskRecord } from "@/lib/form-state";
 import { TASK_STATUSES, type TaskStatus } from "@/lib/permissions";
 
@@ -270,7 +271,11 @@ export function ProjectBoard({
         onDragEnd={handleDragEnd}
         onDragCancel={() => setActiveId(null)}
       >
-        <div className="mt-6 flex snap-x gap-3.5 overflow-x-auto pb-3 xl:grid xl:grid-cols-5 xl:overflow-visible">
+        <HorizontalScrollArea
+          ariaLabel="Workflow stages"
+          className="mt-6"
+          contentClassName="flex gap-4 px-0.5 pb-0.5"
+        >
           {TASK_STATUSES.map((status) => (
             <BoardColumn
               key={status}
@@ -281,11 +286,11 @@ export function ProjectBoard({
               onAddTask={addTask}
             />
           ))}
-        </div>
+        </HorizontalScrollArea>
 
         <DragOverlay dropAnimation={null}>
           {activeTask ? (
-            <div className="w-[286px] rotate-1 opacity-95 drop-shadow-xl sm:w-[300px] xl:w-[216px]">
+            <div className="w-[280px] rotate-1 opacity-95 drop-shadow-xl sm:w-[308px]">
               <TaskCardContent task={activeTask} assignee={activeAssignee} />
             </div>
           ) : null}

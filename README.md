@@ -105,6 +105,7 @@ Open <http://localhost:3000>.
 - **Board:** `/projects/[projectId]` shows the five fixed workflow columns (Backlog, To Do, In progress, In review, Done). Columns scroll horizontally on smaller screens.
 - **Tasks:** create, edit, move, reorder, and delete tasks. Fields: title, description, status, priority (Low/Medium/High/Urgent), assignee (workspace members or unassigned), and optional due date. Task details open in a centered desktop modal or a full-screen mobile dialog.
 - **Custom controls only:** status, priority, and assignee use custom listbox dropdowns; due dates use a custom calendar popover. No native `<select>` or browser date picker is used. Project actions and delete confirmations use custom menus and modal dialogs.
+- **Board scroll:** workflow stages use fixed-width columns and a reusable custom horizontal scroll component (`HorizontalScrollArea`) with a draggable thumb, track paging, wheel/touch scrolling, and keyboard arrows/Home/End; the native scrollbar is hidden.
 - **Hardening:** route-level loading skeletons for projects, team, and the board; error boundary and custom not-found pages; visible focus rings; reduced-motion-safe transitions; WCAG AA hover tokens; axe accessibility scans for light and dark modes (no serious/critical violations).
 - **Drag and drop:** `@dnd-kit` pointer and keyboard sensors with optimistic local updates and rollback + toast on server failure. Status can also be changed from the task modal as a keyboard-friendly fallback.
 - **Sidebar:** desktop sidebar collapses to a 76 px icon rail and expands to 240 px; the preference persists in `localStorage` (`teamwork.sidebar-collapsed`).
@@ -161,10 +162,12 @@ compose.yaml              Podman Compose service + named volume
 
 ## Theme
 
-Pinned **Enterprise Mod 2** tokens from tweakcn live in `src/app/globals.css`, including the two Phase 0 contrast overrides:
+Pinned **Enterprise Mod 2** tokens from tweakcn live in `src/app/globals.css`, with these recorded adjustments:
 
-- Dark `primary-foreground`: `#0A0A0C` on `#8C71FF`
-- Light `destructive`: `#DC2626` with `#F8FAFC` foreground
+- Light primary is indigo `#4F46E5` (hover `#4338CA`) with `#F3F4F6` foreground; ring and sidebar accents follow the same indigo.
+- In Review uses yellow `#CA8A04` in light mode and `#FACC15` in dark mode.
+- Dark `primary-foreground`: `#0A0A0C` on `#8C71FF` (hover `#9C86FF`).
+- Light `destructive`: `#DC2626` with `#F8FAFC` foreground (hover `#B91C1C`).
 
 ## License
 

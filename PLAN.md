@@ -63,13 +63,13 @@ Use the **Enterprise Mod 2** theme from tweakcn:
 | background | `#fdfdff` | `#0a0a0c` |
 | foreground | `#0d0d12` | `#f8f8fc` |
 | card | `#ffffff` | `#121216` |
-| primary / primary-foreground | `#0F62FE` / `#F3F4F6` | `#8C71FF` / `#0A0A0C` |
+| primary / primary-foreground | `#4F46E5` / `#F3F4F6` | `#8C71FF` / `#0A0A0C` |
 | secondary / secondary-foreground | `#edebff` / `#483d8b` | `#1e1b3a` / `#d4ccff` |
 | muted / muted-foreground | `#f1f1f8` / `#62627a` | `#1a1a24` / `#a1a1b5` |
 | accent / accent-foreground | `#f0f2ff` / `#6b46ff` | `#252445` / `#c7b8ff` |
 | destructive / destructive-foreground | `#DC2626` / `#F8FAFC` | `#7F1D1D` / `#F8FAFC` |
 | border / input | `#e2e2ee` | `#2a2a35` |
-| ring | `#0F62FE` | `#8c71ff` |
+| ring | `#4F46E5` | `#8c71ff` |
 | sidebar / sidebar-foreground | `#fdfdff` / `#0d0d12` | `#111115` / `#e4e4e7` |
 | sidebar-accent / sidebar-accent-foreground | `#f0f2ff` / `#6b46ff` | `#1e1b3a` / `#d4ccff` |
 
@@ -100,6 +100,9 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 
 - **Branding:** use **graven.dev** — workspace name `Graven`, emails on `@graven.dev`, invite links on `graven.dev`.
 - **Desktop sidebar:** collapsible to a 76 px icon rail and expandable to 240 px; toggle in the sidebar header and persist the preference locally. Mobile keeps the top bar + tab navigation.
+- **Board stages:** wider fixed-width stage columns with a custom horizontal scrollbar instead of squeezing all five into the viewport.
+- **Light theme accent:** primary buttons use indigo `#4F46E5` (hover `#4338CA`); `In review` uses yellow `#CA8A04` light / `#FACC15` dark.
+- **Project actions:** custom action menu sized so `Edit project` and `Delete project` stay single-line with generous targets.
 
 ### Phase 0 exit criteria
 
