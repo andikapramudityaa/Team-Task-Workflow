@@ -18,7 +18,7 @@ A simple web app where a small team can organize projects and move shared tasks 
 - **Invite-only onboarding:** the owner creates a copy-link invite; a new member signs up through that link and joins the workspace.
 - **Projects:** list, create, edit, and delete projects with a name and optional description.
 - **Kanban board:** five fixed columns: `Backlog`, `To Do`, `In Progress`, `In Review`, `Done`.
-- **Tasks:** create, open in a detail sheet, edit, delete, drag between columns, and reorder within a column.
+- **Tasks:** create, open in a detail modal, edit, delete, drag between columns, and reorder within a column.
   - Fields: title, description, status, priority (`Low`, `Medium`, `High`, `Urgent`), assignee, due date.
 - **Team page:** view members and roles; the owner manages invite links.
 - **Theming:** light and dark mode using the supplied shadcn/ui theme.
@@ -79,21 +79,21 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 
 1. **`00 Foundations`** — light/dark color swatches, typography scale, spacing, radius, shadows, focus ring.
 2. **`01 Components`** — shadcn-aligned components with default/hover/focus/disabled/error states, in light and dark:
-   - primitives: Button, Input, Textarea, Select, Badge, Avatar, Card, Tabs, Dialog, Sheet, DropdownMenu, Tooltip, Toast, Skeleton;
+   - primitives: Button, Input, Textarea, Select, Badge, Avatar, Card, Tabs, Dialog, DropdownMenu, Tooltip, Toast, Skeleton;
    - product components: AppSidebar, PageHeader, ProjectCard, BoardColumn, TaskCard, TaskForm, InviteLinkBox, EmptyState.
 3. **`02 Screens & flows`** — desktop `1440px` and mobile `390px` frames for:
    - first-run owner setup and sign in;
    - invite acceptance / member sign up;
    - projects home;
    - Kanban board (the primary screen);
-   - task detail sheet (view/edit, delete confirmation, validation/error states);
+   - task detail modal, centered on desktop and full-screen sheet-style on mobile (view/edit, delete confirmation, validation/error states);
    - team page and invite-link management.
 4. **`03 Handoff`** — flow links, responsive behavior notes, interaction notes, and final token/component mapping.
 
 ### Core flow to show in the design
 
 **Owner:** first-run setup → projects home → create project → create/assign task → board persists.  
-**Member:** open invite link → sign up → join workspace → open project → move task across columns → edit task in sheet.  
+**Member:** open invite link → sign up → join workspace → open project → move task across columns → edit task in modal.  
 **Owner:** team page → create/copy invite link; member list reflects the joined member.
 
 ### Phase 0 exit criteria
@@ -130,7 +130,7 @@ app/(auth)/...          sign in, invite acceptance, first-run setup
 app/(app)/...           projects, project board, team
 components/ui/          shadcn/ui primitives
 components/board/       board columns, drag/drop, task cards
-components/tasks/       task form and detail sheet
+components/tasks/       task form and detail modal
 components/layout/      sidebar, header, shell
 lib/                    auth, database client, permissions, validation
 db/schema.ts            Drizzle tables and relations
@@ -166,7 +166,7 @@ tests/e2e/              Playwright core flows
 | **0. Design** | Penpot foundations, components, screens, prototypes | Design approved; gate cleared |
 | **1. Foundation** | Scaffold app, theme snapshot, Drizzle SQLite schema/migrations, auth, app shell, seed script | Owner can sign in; theme matches both modes; lint/typecheck/tests run |
 | **2. Team & projects** | First-run setup, team page, copy-link invites, invite acceptance, project CRUD | Owner invites a member end-to-end; member joins and sees projects |
-| **3. Board & tasks** | Board columns, task card/order, task detail sheet, CRUD, drag/drop persistence | Core task flow works and survives reload; permission checks covered |
+| **3. Board & tasks** | Board columns, task card/order, task detail modal, CRUD, drag/drop persistence | Core task flow works and survives reload; permission checks covered |
 | **4. Hardening** | Responsive polish, empty/loading/error states, accessibility pass, Playwright flow, README/env/backup docs | All MVP acceptance criteria pass; app runs locally from documented setup |
 
 Production hosting must provide a single Node.js instance with a persistent disk for the SQLite database. If the target is serverless or multi-instance, migrate the Drizzle schema to Postgres before launch.
