@@ -9,6 +9,7 @@ import {
   updateTask,
 } from "@/app/(app)/projects/[projectId]/actions";
 import { Button } from "@/components/ui/button";
+import { DismissibleAlert } from "@/components/ui/dismissible-alert";
 import {
   Dialog,
   DialogContent,
@@ -182,14 +183,7 @@ function TaskForm({
         </div>
       </div>
 
-      {state && !state.ok ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {state.error}
-        </p>
-      ) : null}
+      <DismissibleAlert alert={state} />
 
       <div className="mt-6 flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:items-center">
         {mode === "edit" && task ? (
@@ -261,14 +255,7 @@ function DeleteTaskForm({
         Delete <span className="font-semibold">{task.title}</span>? This cannot be undone.
       </div>
 
-      {state && !state.ok ? (
-        <p
-          role="alert"
-          className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {state.error}
-        </p>
-      ) : null}
+      <DismissibleAlert alert={state} className="mt-4" />
 
       <div className="mt-6 flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
         <Button

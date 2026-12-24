@@ -106,7 +106,7 @@ Open <http://localhost:3000>.
 - **Tasks:** create, edit, move, reorder, and delete tasks. Fields: title, description, status, priority (Low/Medium/High/Urgent), assignee (workspace members or unassigned), and optional due date. Task details open in a centered desktop modal or a full-screen mobile dialog.
 - **Custom controls only:** status, priority, and assignee use custom listbox dropdowns; due dates use a custom calendar popover. No native `<select>` or browser date picker is used. Project actions and delete confirmations use custom menus and modal dialogs.
 - **Board scroll:** workflow stages use fixed-width columns and a reusable custom horizontal scroll component (`HorizontalScrollArea`) with a draggable thumb, track paging, wheel/touch scrolling, and keyboard arrows/Home/End; the native scrollbar is hidden.
-- **Hardening:** route-level loading skeletons for projects, team, and the board; error boundary and custom not-found pages; visible focus rings; reduced-motion-safe transitions; WCAG AA hover tokens; axe accessibility scans for light and dark modes (no serious/critical violations).
+- **Hardening:** route-level loading skeletons for projects, team, and the board; error boundary and custom not-found pages; visible focus rings; reduced-motion-safe transitions; WCAG AA hover + destructive-text tokens; dismissible form alerts; closable toasts; axe accessibility scans for light and dark modes (no serious/critical violations).
 - **Drag and drop:** `@dnd-kit` pointer and keyboard sensors with optimistic local updates and rollback + toast on server failure. Status can also be changed from the task modal as a keyboard-friendly fallback.
 - **Sidebar:** desktop sidebar collapses to a 76 px icon rail and expands to 240 px; the preference persists in `localStorage` (`teamwork.sidebar-collapsed`).
 - **Theme:** light/dark toggle powered by the pinned Enterprise Mod 2 tokens.
@@ -168,6 +168,7 @@ Pinned **Enterprise Mod 2** tokens from tweakcn live in `src/app/globals.css`, w
 - In Review uses yellow `#CA8A04` in light mode and `#FACC15` in dark mode.
 - Dark `primary-foreground`: `#0A0A0C` on `#8C71FF` (hover `#9C86FF`).
 - Light `destructive`: `#DC2626` with `#F8FAFC` foreground (hover `#B91C1C`).
+- Destructive text / menu text: `#DC2626` in light mode and `#FCA5A5` in dark mode for readable destructive actions on dark surfaces.
 
 ## License
 

@@ -102,7 +102,8 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 - **Desktop sidebar:** collapsible to a 76 px icon rail and expandable to 240 px; toggle in the sidebar header and persist the preference locally. Mobile keeps the top bar + tab navigation.
 - **Board stages:** wider fixed-width stage columns with a custom horizontal scrollbar instead of squeezing all five into the viewport.
 - **Light theme accent:** primary buttons use indigo `#4F46E5` (hover `#4338CA`); `In review` uses yellow `#CA8A04` light / `#FACC15` dark.
-- **Project actions:** custom action menu sized so `Edit project` and `Delete project` stay single-line with generous targets.
+- **Project actions:** custom action menu sized so `Edit project` and `Delete project` stay single-line with generous targets; destructive menu text uses `#DC2626` light / `#FCA5A5` dark for contrast.
+- **Alerts:** form error alerts are dismissible, and toast alerts include close buttons.
 
 ### Phase 0 exit criteria
 

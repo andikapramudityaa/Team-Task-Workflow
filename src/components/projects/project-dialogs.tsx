@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { createProject, deleteProject, updateProject } from "@/app/(app)/projects/actions";
 import type { ProjectFormState } from "@/lib/form-state";
 import { Button } from "@/components/ui/button";
+import { DismissibleAlert } from "@/components/ui/dismissible-alert";
 import {
   Dialog,
   DialogContent,
@@ -93,14 +94,7 @@ function ProjectForm({
         />
       </div>
 
-      {state?.error ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {state.error}
-        </p>
-      ) : null}
+      <DismissibleAlert alert={state} />
 
       <div className="mt-6 flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
         <Button
@@ -211,14 +205,7 @@ function DeleteProjectForm({
   return (
     <form action={formAction} className="mt-5">
       <input type="hidden" name="projectId" value={project.id} />
-      {state?.error ? (
-        <p
-          role="alert"
-          className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {state.error}
-        </p>
-      ) : null}
+      <DismissibleAlert alert={state} className="mb-4" />
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
         <Button
           type="button"

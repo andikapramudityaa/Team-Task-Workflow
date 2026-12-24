@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <TooltipProvider>
             {children}
-            <Toaster position="bottom-right" />
+            <Toaster position="bottom-right" closeButton />
           </TooltipProvider>
         </ThemeProvider>
       </body>

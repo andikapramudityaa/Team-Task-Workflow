@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { setupOwner } from "@/lib/setup-actions";
 import type { AuthFormState } from "@/lib/form-state";
 import { Button } from "@/components/ui/button";
+import { DismissibleAlert } from "@/components/ui/dismissible-alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -78,14 +79,7 @@ export function SetupForm() {
         />
       </div>
 
-      {state?.error ? (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {state.error}
-        </p>
-      ) : null}
+      <DismissibleAlert alert={state} />
 
       <Button
         type="submit"

@@ -105,6 +105,8 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
   const deleteMenuItem = page.getByRole("menuitem", { name: "Delete project" });
   const deleteItemBox = await deleteMenuItem.boundingBox();
   expect(deleteItemBox?.height ?? 0).toBeLessThan(44);
+  const deleteItemColor = await deleteMenuItem.evaluate((el) => getComputedStyle(el).color);
+  expect(deleteItemColor).toBe("rgb(252, 165, 165)");
   await page.getByRole("menuitem", { name: "Edit project" }).click();
   const editDialog = page.getByRole("dialog");
   await editDialog.getByLabel("Project name").fill("Website Launch");
@@ -123,7 +125,15 @@ test("first-run setup, collapsible sidebar, theme toggle, and project CRUD", asy
 
 test("owner creates an invite link and a member joins", async ({ page, browser }) => {
   await page.goto("/sign-in");
+  // Invalid credentials show a dismissible alert; a new submit can show it again.
   await page.getByLabel("Email").fill(owner.email);
+  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const signInAlert = page.locator('[role="alert"]:has(button[aria-label="Dismiss alert"])');
+  await expect(signInAlert).toContainText("Invalid email or password.");
+  await signInAlert.getByRole("button", { name: "Dismiss alert" }).click();
+  await expect(signInAlert).toHaveCount(0);
+
   await page.getByLabel("Password").fill(owner.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/projects$/);
