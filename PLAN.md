@@ -1,6 +1,6 @@
 # Team Task & Workflow Management — Project Plan
 
-> **Status:** Approved for Phase 0 · 2026-12-24
+> **Status:** Phase 0 design built — awaiting review · 2026-12-24
 >
 > **Delivery rule:** design in Penpot first, get the design approved, then build. No application code starts before the Phase 0 gate is signed off.
 
@@ -44,7 +44,7 @@ Custom workflows/workflow builder, comments, attachments, activity history, noti
 
 ## 4. Phase 0 — Penpot design (approval gate)
 
-Design source of truth: a Penpot file named **`Team Task & Workflow — Design`**. Components and tokens must map cleanly to shadcn/ui so design and implementation do not drift.
+Design source of truth: the **`Team Workflow`** file in Penpot: <https://design.penpot.app/?screen=workspace&file-id=e7772416-37f3-8062-8009-24ce459558a9>. Components and tokens must map cleanly to shadcn/ui so design and implementation do not drift.
 
 ### Theme
 
@@ -56,23 +56,24 @@ Use the **Enterprise Mod 2** theme from tweakcn:
 - Use the full exported shadcn/ui variable set; the table below shows the main roles for design review.
 - Theme settings: sans **Inter**, serif **Merriweather**, mono **JetBrains Mono**, base radius **`1.4rem`**, letter-spacing **`-0.01em`**, spacing **`0.25rem`**.
 - Shadows: light `0 4px 15px` at 15% black; dark `0 10px 25px` at 15% black.
+- Phase 0 contrast overrides: dark `primary-foreground` is `#0A0A0C` on `#8C71FF` (5.58:1); light `destructive` is `#DC2626` with `#F8FAFC` (4.62:1). These are deliberate, recorded deviations from the raw tweakcn export.
 
 | Role | Light | Dark |
 |---|---|---|
 | background | `#fdfdff` | `#0a0a0c` |
 | foreground | `#0d0d12` | `#f8f8fc` |
 | card | `#ffffff` | `#121216` |
-| primary / primary-foreground | `#0F62FE` / `#F3F4F6` | `#8c71ff` / `#ffffff` |
+| primary / primary-foreground | `#0F62FE` / `#F3F4F6` | `#8C71FF` / `#0A0A0C` |
 | secondary / secondary-foreground | `#edebff` / `#483d8b` | `#1e1b3a` / `#d4ccff` |
 | muted / muted-foreground | `#f1f1f8` / `#62627a` | `#1a1a24` / `#a1a1b5` |
 | accent / accent-foreground | `#f0f2ff` / `#6b46ff` | `#252445` / `#c7b8ff` |
-| destructive / destructive-foreground | `#ef4444` / `#f8fafc` | `#7f1d1d` / `#f8fafc` |
+| destructive / destructive-foreground | `#DC2626` / `#F8FAFC` | `#7F1D1D` / `#F8FAFC` |
 | border / input | `#e2e2ee` | `#2a2a35` |
 | ring | `#0F62FE` | `#8c71ff` |
 | sidebar / sidebar-foreground | `#fdfdff` / `#0d0d12` | `#111115` / `#e4e4e7` |
 | sidebar-accent / sidebar-accent-foreground | `#f0f2ff` / `#6b46ff` | `#1e1b3a` / `#d4ccff` |
 
-Check contrast against WCAG AA during design; flag any token that fails rather than changing the theme silently.
+Contrast checked against WCAG AA during design; failures are resolved with recorded overrides, never silent changes.
 
 ### Penpot file structure
 
@@ -196,4 +197,4 @@ Approved 2026-12-24. Section 3 decisions are confirmed, including the SQLite + D
 - [x] Penpot screen list covers everything needed for the MVP.
 - [x] Phase 0 design gate and acceptance criteria are clear.
 
-Next action: **Phase 0 — create the Penpot design file**, not application scaffolding.
+Next action: **review the Phase 0 design in Penpot**. Phase 1 starts only after the design gate is signed off.
