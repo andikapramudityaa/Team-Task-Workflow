@@ -1,6 +1,6 @@
 # Team Task & Workflow Management — Project Plan
 
-> **Status:** Phase 0 design built — awaiting review · 2026-12-24
+> **Status:** Phase 1 foundation built — awaiting review · 2026-12-24
 >
 > **Delivery rule:** design in Penpot first, get the design approved, then build. No application code starts before the Phase 0 gate is signed off.
 
@@ -113,9 +113,10 @@ Contrast checked against WCAG AA during design; failures are resolved with recor
 - **Data:** SQLite via Drizzle ORM + `better-sqlite3`; Drizzle Kit for schema migrations. Enable WAL mode and foreign keys. No database service is needed for local development.
 - **Runtime:** Node.js runtime for auth, server actions, and database routes — not Edge runtime, because `better-sqlite3` is a native module.
 - **Deployment constraint:** one Node.js process with a persistent disk/volume for the SQLite file. If serverless or multi-instance hosting is required, migrate the Drizzle schema to Postgres before launch.
-- **Auth:** Auth.js credentials provider with Drizzle adapter, database sessions, and hashed passwords.
+- **Auth:** Auth.js Credentials provider with bcrypt password hashes. Auth.js requires JWT sessions for Credentials, so no database sessions or adapter tables are used.
 - **Validation:** Zod on every mutation; permissions enforced server-side on every read/write.
 - **Testing:** Vitest + React Testing Library for logic/components; Playwright for the core end-to-end flow.
+- **Runtime packaging:** Podman multi-stage `Containerfile` + `compose.yaml`; single Node.js service with a persistent SQLite volume at `/data`, entrypoint migrations, and idempotent owner seeding.
 
 ### Theme implementation
 
@@ -151,7 +152,7 @@ tests/e2e/              Playwright core flows
 | `Task` | id, projectId, title, description, status, priority, assigneeId (nullable), dueDate (nullable, date-only), position, createdAt, updatedAt |
 
 - IDs are app-generated text keys; timestamps are stored in UTC; `dueDate` is date-only (`YYYY-MM-DD`).
-- Auth.js adapter tables (`session`, `account`, `verificationToken`) are included alongside `User`; password sign-in does not require OAuth or email setup.
+- Auth.js Credentials runs with JWT sessions; no adapter/session tables are required, and bcrypt password hashes live on `users`.
 - SQLite has no native enum type: `role`, `status`, and `priority` are text columns constrained by Drizzle check constraints and Zod validation.
 - Status values: `BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`.
 - Deletes cascade from workspace → projects → tasks; deleting an assignee/user nulls `assigneeId`.
@@ -164,7 +165,7 @@ tests/e2e/              Playwright core flows
 | Phase | Work | Exit criteria |
 |---|---|---|
 | **0. Design** | Penpot foundations, components, screens, prototypes | Design approved; gate cleared |
-| **1. Foundation** | Scaffold app, theme snapshot, Drizzle SQLite schema/migrations, auth, app shell, seed script | Owner can sign in; theme matches both modes; lint/typecheck/tests run |
+| **1. Foundation** | Scaffold app, theme snapshot, Drizzle SQLite schema/migrations, auth, app shell, seed script, Podman image + compose | Owner can sign in; theme matches both modes; lint/typecheck/tests run |
 | **2. Team & projects** | First-run setup, team page, copy-link invites, invite acceptance, project CRUD | Owner invites a member end-to-end; member joins and sees projects |
 | **3. Board & tasks** | Board columns, task card/order, task detail modal, CRUD, drag/drop persistence | Core task flow works and survives reload; permission checks covered |
 | **4. Hardening** | Responsive polish, empty/loading/error states, accessibility pass, Playwright flow, README/env/backup docs | All MVP acceptance criteria pass; app runs locally from documented setup |
@@ -197,4 +198,4 @@ Approved 2026-12-24. Section 3 decisions are confirmed, including the SQLite + D
 - [x] Penpot screen list covers everything needed for the MVP.
 - [x] Phase 0 design gate and acceptance criteria are clear.
 
-Next action: **review the Phase 0 design in Penpot**. Phase 1 starts only after the design gate is signed off.
+Next action: **review the Phase 1 foundation, then continue to Phase 2 — team & projects**.

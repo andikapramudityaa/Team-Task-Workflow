@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.gitignore
+data
+coverage
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+npm-debug.log*
+README.md
+PLAN.md
+LICENSE
+compose.yaml

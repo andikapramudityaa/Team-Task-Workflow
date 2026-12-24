@@ -1,0 +1,23 @@
+import { z } from "zod";
+
+export const signInSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address.")),
+  password: z.string().min(1, "Password is required."),
+});
+
+export type SignInInput = z.infer<typeof signInSchema>;
+
+export const seedOwnerSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address.")),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+  name: z.string().trim().min(1, "Name is required."),
+  workspaceName: z.string().trim().min(1, "Workspace name is required."),
+});
