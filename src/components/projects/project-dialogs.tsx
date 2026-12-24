@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createProject, deleteProject, updateProject } from "@/app/(app)/projects/actions";
 import type { ProjectFormState } from "@/lib/form-state";
@@ -340,12 +341,26 @@ export function ProjectCard({
       </div>
 
       <h2 className="mt-5 text-lg leading-snug font-semibold tracking-[-0.02em] text-foreground">
-        {project.name}
+        <Link
+          href={`/projects/${project.id}`}
+          className="rounded-sm transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        >
+          {project.name}
+        </Link>
       </h2>
       <p className="mt-2 line-clamp-3 text-[13px] leading-[1.55] text-muted-foreground">
         {project.description || "No description yet."}
       </p>
-      <p className="mt-auto pt-5 text-xs text-muted-foreground">Updated {updatedAtLabel}</p>
+      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+        <p className="text-xs text-muted-foreground">Updated {updatedAtLabel}</p>
+        <Link
+          href={`/projects/${project.id}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-accent-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        >
+          Open board
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
 
       <ProjectDialog
         open={editOpen}

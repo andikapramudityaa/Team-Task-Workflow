@@ -2,7 +2,7 @@
 
 A calm, focused web app for small teams to manage projects and move work through a clear workflow.
 
-**Current milestone:** Phase 2 — Team & projects. Sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, and a collapsible sidebar are ready. The Kanban board and tasks land in Phase 3.
+**Current milestone:** Phase 3 — Board & tasks. Sign-in, first-run workspace setup, copy-link invites, member management, project CRUD, the responsive app shell, collapsible sidebar, and the five-column Kanban board with task CRUD, modal editing, and drag/drop persistence are ready. Hardening and polish land in Phase 4.
 
 ## Stack
 
@@ -10,6 +10,7 @@ A calm, focused web app for small teams to manage projects and move work through
 - Tailwind CSS v4 + shadcn/ui primitives (Base Nova)
 - SQLite + Drizzle ORM + `better-sqlite3`
 - Auth.js v5 Credentials provider (JWT sessions, bcrypt password hashes)
+- `@dnd-kit` for keyboard-accessible drag and drop
 - Vitest for unit/migration tests + Playwright for end-to-end flows
 - Podman for building and running the app container
 
@@ -101,6 +102,9 @@ Open <http://localhost:3000>.
 - **Sign in / sign out:** credentials with bcrypt hashes and JWT sessions.
 - **Team:** owner creates one active copy-link invite (single use, 7-day expiry); new members sign up at `/invite/[token]`. Members can view the team list; only the owner manages invites.
 - **Projects:** create, edit, and delete projects through modal dialogs; all workspace members can manage projects and tasks.
+- **Board:** `/projects/[projectId]` shows the five fixed workflow columns (Backlog, To Do, In progress, In review, Done). Columns scroll horizontally on smaller screens.
+- **Tasks:** create, edit, move, reorder, and delete tasks. Fields: title, description, status, priority (Low/Medium/High/Urgent), assignee (workspace members or unassigned), and optional due date. Task details open in a centered desktop modal or a full-screen mobile dialog.
+- **Drag and drop:** `@dnd-kit` pointer and keyboard sensors with optimistic local updates and rollback + toast on server failure. Status can also be changed from the task modal as a keyboard-friendly fallback.
 - **Sidebar:** desktop sidebar collapses to a 76 px icon rail and expands to 240 px; the preference persists in `localStorage` (`teamwork.sidebar-collapsed`).
 - **Theme:** light/dark toggle powered by the pinned Enterprise Mod 2 tokens.
 
@@ -136,8 +140,9 @@ To restore, stop the app, copy a backup file over the SQLite database file, and 
 
 ```text
 src/app/(auth)/           setup, sign-in, invite acceptance
-src/app/(app)/            protected shell, projects, team + server actions
+src/app/(app)/            protected shell, projects, project board, team + server actions
 src/app/api/              Auth.js + health endpoints
+src/components/board/     Kanban board, task cards, task modal, drag/drop
 src/components/projects/  project cards + modal dialogs
 src/components/team/      invite copy button
 src/components/ui/        shadcn/ui primitives

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/permissions";
 
 const emailSchema = z
   .string()
@@ -47,3 +48,46 @@ export const projectSchema = z.object({
 });
 
 export type ProjectInput = z.infer<typeof projectSchema>;
+
+function isDateOnly(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export const taskSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Task title is required.")
+    .max(120, "Keep the task title under 120 characters."),
+  description: z
+    .string()
+    .trim()
+    .max(2000, "Keep the description under 2000 characters.")
+    .optional()
+    .transform((value) => (value ? value : null)),
+  status: z.enum(TASK_STATUSES),
+  priority: z.enum(TASK_PRIORITIES),
+  assigneeId: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (!value || value === "unassigned" ? null : value)),
+  dueDate: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value ?? "")
+    .refine((value) => value === "" || isDateOnly(value), "Use a valid due date.")
+    .transform((value) => (value ? value : null)),
+});
+
+export type TaskInput = z.infer<typeof taskSchema>;
+
+export const moveTaskSchema = z.object({
+  projectId: z.string().min(1),
+  taskId: z.string().min(1),
+  status: z.enum(TASK_STATUSES),
+  position: z.number().int().min(0),
+});

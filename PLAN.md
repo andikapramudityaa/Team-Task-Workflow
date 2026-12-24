@@ -1,6 +1,6 @@
 # Team Task & Workflow Management — Project Plan
 
-> **Status:** Phase 2 team & projects built — awaiting review · 2026-12-24
+> **Status:** Phase 3 board & tasks built — awaiting review · 2026-12-24
 >
 > **Delivery rule:** design in Penpot first, get the design approved, then build. No application code starts before the Phase 0 gate is signed off.
 
@@ -203,4 +203,4 @@ Approved 2026-12-24. Section 3 decisions are confirmed, including the SQLite + D
 - [x] Penpot screen list covers everything needed for the MVP.
 - [x] Phase 0 design gate and acceptance criteria are clear.
 
-Next action: **review the Phase 2 team & projects build, then continue to Phase 3 — board & tasks**.
+Next action: **review the Phase 3 board & tasks build, then continue to Phase 4 — hardening**.

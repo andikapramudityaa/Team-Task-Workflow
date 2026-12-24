@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ownerSetupSchema, projectSchema, signInSchema } from "@/lib/validation";
+import { ownerSetupSchema, projectSchema, signInSchema, taskSchema } from "@/lib/validation";
 
 describe("signInSchema", () => {
   it("normalizes email casing and whitespace", () => {
@@ -38,5 +38,35 @@ describe("projectSchema", () => {
   it("rejects an empty name or oversized description", () => {
     expect(projectSchema.safeParse({ name: " ", description: "" }).success).toBe(false);
     expect(projectSchema.safeParse({ name: "Site", description: "x".repeat(281) }).success).toBe(false);
+  });
+});
+
+describe("taskSchema", () => {
+  const base = {
+    title: "  Refine onboarding  ",
+    description: "  ",
+    status: "IN_PROGRESS",
+    priority: "HIGH",
+    assigneeId: "unassigned",
+    dueDate: "2026-12-28",
+  };
+
+  it("normalizes optional fields", () => {
+    expect(taskSchema.parse(base)).toEqual({
+      title: "Refine onboarding",
+      description: null,
+      status: "IN_PROGRESS",
+      priority: "HIGH",
+      assigneeId: null,
+      dueDate: "2026-12-28",
+    });
+  });
+
+  it("rejects invalid status, priority, and due dates", () => {
+    expect(taskSchema.safeParse({ ...base, title: " " }).success).toBe(false);
+    expect(taskSchema.safeParse({ ...base, status: "BLOCKED" }).success).toBe(false);
+    expect(taskSchema.safeParse({ ...base, priority: "CRITICAL" }).success).toBe(false);
+    expect(taskSchema.safeParse({ ...base, dueDate: "2026-02-31" }).success).toBe(false);
+    expect(taskSchema.safeParse({ ...base, dueDate: "not-a-date" }).success).toBe(false);
   });
 });
