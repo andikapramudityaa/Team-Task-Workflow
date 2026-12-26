@@ -106,7 +106,7 @@ podman run -d --name team-workflow \
   localhost/team-workflow:dev
 ```
 
-The entrypoint runs migrations, seeds the owner when `SEED_OWNER_EMAIL` is set (idempotent), then starts Next.js.
+The entrypoint runs migrations, seeds the owner when `SEED_OWNER_EMAIL` is set (idempotent; includes demo data unless `SEED_DEMO_DATA=false`), then starts Next.js.
 
 ```bash
 curl http://localhost:3000/api/health
@@ -132,6 +132,8 @@ npm run dev
 
 Open <http://localhost:3000>.
 
+`npm run db:setup` creates the owner/workspace together with demo content: three demo members (`maya@graven.dev`, `liam@graven.dev`, `nina@graven.dev`, using `SEED_OWNER_PASSWORD`), the **Website Refresh** project, and 12 tasks across all five stages. Seeding is idempotent — rerunning adds only missing demo records. An existing workspace that already has its own projects or extra members is left untouched unless it already contains the demo project. Set `SEED_DEMO_DATA=false` to seed only the owner and workspace.
+
 ### Scripts
 
 | Command | Purpose |
@@ -144,9 +146,10 @@ Open <http://localhost:3000>.
 | `npm run test:e2e` | Playwright flows, mobile layout, axe scans (build first; needs Chromium) |
 | `npm run db:generate` | Generate a Drizzle migration from schema changes |
 | `npm run db:migrate` | Apply migrations |
-| `npm run db:seed` | Seed owner/workspace (skips if a workspace exists) |
+| `npm run db:seed` | Seed owner/workspace plus demo team, project, and tasks (idempotent) |
 | `npm run db:setup` | Migrate + seed |
 | `npm run db:backup` | Online SQLite backup via `better-sqlite3` |
+| `npm run screenshots:showcase` | Capture light/dark board and build `docs/screenshots/board-light-dark.webp` |
 
 ## Feature implementation notes
 
@@ -172,6 +175,7 @@ Open <http://localhost:3000>.
 | `SEED_OWNER_PASSWORD` | No | Seeded owner password, min 8 chars. Default `password123` |
 | `SEED_OWNER_NAME` | No | Seeded owner display name |
 | `SEED_WORKSPACE_NAME` | No | Seeded workspace name. Default `Graven` |
+| `SEED_DEMO_DATA` | No | Seed demo members, project, and tasks. Default `true`; set `false` for owner/workspace only |
 | `BACKUP_DESTINATION` | No | Override the backup file path |
 
 ## Backups
@@ -187,6 +191,54 @@ podman exec team-workflow node scripts/backup.mjs
 ```
 
 To restore, stop the app, copy a backup file over the SQLite database file, and start the app again.
+
+## Screenshots
+
+Repository screenshots live in `docs/screenshots/`.
+
+- `board-light-dark.webp` — README showcase: the seeded **Website Refresh** Kanban board split diagonally between dark (top-left) and light (bottom-right).
+- `board-light-raw.png`, `board-dark-raw.png` — raw 1440×960 captures at `deviceScaleFactor: 1` in light and dark themes (same page state, toggled without reload).
+- `board-light.png`, `projects-light.png`, `sign-in-light.png`, `task-modal-dark.png` — earlier reference captures.
+
+### Regenerating the board showcase
+
+Prerequisites: dependencies installed, Playwright Chromium (`npx playwright install chromium`), ImageMagick 7 with WebP support (`magick`), and a production build.
+
+```bash
+npm run build
+npm run screenshots:showcase
+```
+
+The script (`scripts/capture-showcase.mjs`) is self-contained by default:
+
+1. If nothing answers at `BASE_URL` (default `http://127.0.0.1:3400`), it creates a temporary SQLite database, runs `scripts/migrate.mjs` and `scripts/seed.mjs`, starts `next start` on that port, and removes the temporary database when done. `data/app.db` is not touched.
+2. It signs in as the seeded owner via `/sign-in`, locates the **Website Refresh** project from the projects list, and opens `/projects/<id>`.
+3. It ensures the desktop sidebar is expanded, the board's horizontal scroll is at `0`, and the page is at the top. Transitions/animations are disabled and tooltips, toasts, focus rings, caret, and native scrollbars are hidden via injected CSS; the mouse is parked in a neutral corner.
+4. It captures `board-light-raw.png`, clicks the sidebar theme toggle button (`Toggle light and dark mode`), waits for the `dark` class on `<html>`, and captures `board-dark-raw.png`.
+5. It composites with ImageMagick: dark fills the polygon `(0,0) → (72%,0) → (48%,100%) → (0,100%)` (x = 1036.8 at the top, 691.2 at the bottom) over the light capture, draws a 2 px `#8c71ff` accent seam (dark-theme `--primary`) along the diagonal, and encodes WebP at the highest quality that stays under 250,000 bytes. Dimensions (1440×960) and file size are verified.
+
+Configuration (environment variables):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BASE_URL` | `http://127.0.0.1:3400` | Server to capture; an already-running healthy server there is reused |
+| `SHOWCASE_NO_SERVER` | unset | Set `1` to fail instead of auto-starting a server |
+| `SHOWCASE_EMAIL` | `SEED_OWNER_EMAIL` or `owner@graven.dev` | Login email |
+| `SHOWCASE_PASSWORD` | `SEED_OWNER_PASSWORD` or `password123` | Login password |
+| `SHOWCASE_PROJECT` | `Website Refresh` | Project to open |
+| `SHOWCASE_EXPECTED_TASKS` | `12` | Expected task count badge (guards against unseeded servers) |
+
+To capture against a server you started yourself (for example `npm run dev` on another port with a seeded temporary database):
+
+```bash
+DATABASE_URL=file:/tmp/teamwork-capture/app.db npm run db:migrate
+DATABASE_URL=file:/tmp/teamwork-capture/app.db npm run db:seed
+DATABASE_URL=file:/tmp/teamwork-capture/app.db AUTH_SECRET=local-capture-secret-at-least-32-chars AUTH_TRUST_HOST=true npm run dev -- -p 3400
+# in another terminal
+BASE_URL=http://127.0.0.1:3400 SHOWCASE_NO_SERVER=1 npm run screenshots:showcase
+```
+
+Use a non-default port (e.g. 3400) while the Playwright e2e suite is running, since e2e uses port 3300.
 
 ## Testing and accessibility
 

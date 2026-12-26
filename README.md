@@ -7,8 +7,17 @@ A calm, focused web app that helps small teams organize projects, assign work, a
 | Sign in | Projects |
 | --- | --- |
 | ![Sign in screen](docs/screenshots/sign-in-light.png) | ![Projects page](docs/screenshots/projects-light.png) |
-| **Kanban board** | **Task details (dark)** |
-| ![Kanban board with workflow stages](docs/screenshots/board-light.png) | ![Task details modal in dark mode](docs/screenshots/task-modal-dark.png) |
+| **Kanban board (light & dark)** | **Task details (dark)** |
+| ![Kanban board with workflow stages in light and dark mode](docs/screenshots/board-light-dark.webp) | ![Task details modal in dark mode](docs/screenshots/task-modal-dark.png) |
+
+The Kanban showcase is captured from the seeded **Website Refresh** demo board. To regenerate it, build the app and run:
+
+```bash
+npm run build
+npm run screenshots:showcase
+```
+
+This needs Playwright Chromium (`npx playwright install chromium`) and ImageMagick with WebP support (`magick`). The script provisions a temporary database (migrate + seed), starts the app on port 3400 when nothing is already running there, captures light and dark raw screenshots under `docs/screenshots/`, and writes `docs/screenshots/board-light-dark.webp` (1440×960, under 250 KB). Set `BASE_URL` to reuse an already-running seeded server, or see [Technical documentation](docs/TECHNICAL.md#screenshots) for options.
 
 ## What it does
 
@@ -36,6 +45,8 @@ Default owner login:
 
 - Email: `owner@graven.dev`
 - Password: `password123`
+
+`npm run db:setup` also seeds a demo team (`maya@graven.dev`, `liam@graven.dev`, `nina@graven.dev`, same password) and the **Website Refresh** project with 12 tasks shown in the board screenshots. Set `SEED_DEMO_DATA=false` to seed only the owner and workspace.
 
 Set your own credentials and `AUTH_SECRET` in `.env` before using it for real work. To stop the app, run `podman-compose down`.
 

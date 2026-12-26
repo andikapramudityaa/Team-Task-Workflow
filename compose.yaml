@@ -15,6 +15,7 @@ services:
       SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-password123}
       SEED_OWNER_NAME: ${SEED_OWNER_NAME:-Andika Pramuditya}
       SEED_WORKSPACE_NAME: ${SEED_WORKSPACE_NAME:-Graven}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     volumes:
       - team-workflow-data:/data:U
     healthcheck:
