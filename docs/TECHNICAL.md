@@ -31,16 +31,6 @@ If the target environment is serverless or multi-instance, migrate the Drizzle s
 
 ## Design
 
-### Design source
-
-- **Penpot file:** [Team Workflow](https://design.penpot.app/?screen=workspace&file-id=e7772416-37f3-8062-8009-24ce459558a9)
-- **Pages:**
-  - `00 Foundations` — light/dark palette, type scale, radius, elevation, principles
-  - `01 Components` — buttons/states, inputs, badges, avatars, task cards, board/nav, feedback, expanded/collapsed sidebar states
-  - `02 Screens` — 28 frames: 7 flows × desktop/mobile × light/dark
-  - `03 Handoff` — flow map, responsive rules, shadcn/ui mapping, theme notes, checklist
-- **Screenshots in repo:** `docs/screenshots/`
-
 ### Theme
 
 Pinned **Enterprise Mod 2** tokens from [tweakcn](https://tweakcn.com/themes/cmlva2weo000104jr85nt08re) live in `src/app/globals.css`.

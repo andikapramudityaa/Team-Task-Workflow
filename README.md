@@ -52,6 +52,6 @@ Set your own credentials and `AUTH_SECRET` in `.env` before using it for real wo
 
 ## Documentation
 
-- **[Technical documentation](docs/TECHNICAL.md)** — setup, architecture, data, testing, environment variables, backups, design system, and Penpot design source.
+- **[Technical documentation](docs/TECHNICAL.md)** — setup, architecture, data, testing, environment variables, backups, and design system.
 - **[Project plan](PLAN.md)** — scope, decisions, delivery phases, and acceptance criteria.
 - **[MIT License](LICENSE)**
