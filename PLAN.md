@@ -183,15 +183,15 @@ Production hosting must provide a single Node.js instance with a persistent disk
 
 ## 7. MVP acceptance criteria
 
-- [ ] Owner completes first-run setup and lands on an empty projects home.
-- [ ] Owner creates a copy-link invite; a second user signs up through it and joins the team.
-- [ ] Member creates a project, then creates a task with assignee, priority, and due date.
-- [ ] Task can be opened, edited, deleted, moved between all five columns, and reordered; changes persist after refresh.
-- [ ] Member cannot perform owner-only actions; the restriction is enforced server-side.
-- [ ] UI matches the approved Penpot design and theme in light and dark mode at desktop and mobile widths.
-- [ ] Core screens are keyboard operable, show visible focus states, and pass an automated accessibility check with no critical issues.
-- [ ] Empty, loading, error, and validation states are present; lint, typecheck, unit tests, and the core Playwright flow pass.
-- [ ] SQLite data persists across an app restart; setup, backup, and environment steps are documented.
+- [x] Owner completes first-run setup and lands on an empty projects home.
+- [x] Owner creates a copy-link invite; a second user signs up through it and joins the team.
+- [x] Member creates a project, then creates a task with assignee, priority, and due date.
+- [x] Task can be opened, edited, deleted, moved between all five columns, and reordered; changes persist after refresh.
+- [x] Member cannot perform owner-only actions; the restriction is enforced server-side.
+- [x] UI matches the approved Penpot design and theme in light and dark mode at desktop and mobile widths.
+- [x] Core screens are keyboard operable, show visible focus states, and pass an automated accessibility check with no critical issues.
+- [x] Empty, loading, error, and validation states are present; lint, typecheck, unit tests, and the core Playwright flow pass.
+- [x] SQLite data persists across an app restart; setup, backup, and environment steps are documented.
 
 ## 8. License
 
