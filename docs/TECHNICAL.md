@@ -140,6 +140,7 @@ Open <http://localhost:3000>.
 | `npm run db:setup` | Migrate + seed |
 | `npm run db:backup` | Online SQLite backup via `better-sqlite3` |
 | `npm run screenshots:showcase` | Capture light/dark board and build `docs/screenshots/board-light-dark.webp` |
+| `npm run screenshots:demo` | Record the board walkthrough and build `docs/screenshots/demo.gif` |
 
 ## Feature implementation notes
 
@@ -186,9 +187,21 @@ To restore, stop the app, copy a backup file over the SQLite database file, and 
 
 Repository screenshots live in `docs/screenshots/`.
 
+- `demo.gif` — README walkthrough: opens the seeded **Website Refresh** board, drags a task from Backlog to To Do, opens the task detail modal, and switches to dark mode (960×600, 12 fps).
 - `board-light-dark.webp` — README showcase: the seeded **Website Refresh** Kanban board split diagonally between dark (top-left) and light (bottom-right).
 - `board-light-raw.png`, `board-dark-raw.png` — raw 1440×960 captures at `deviceScaleFactor: 1` in light and dark themes (same page state, toggled without reload).
 - `board-light.png`, `projects-light.png`, `sign-in-light.png`, `task-modal-dark.png` — earlier reference captures.
+
+### Regenerating the demo GIF
+
+Prerequisites: dependencies installed, Playwright Chromium (`npx playwright install chromium`), `ffmpeg`, ImageMagick (`magick`), and a production build.
+
+```bash
+npm run build
+npm run screenshots:demo
+```
+
+The script (`scripts/capture-demo.mjs`) follows the same server lifecycle as the showcase capture: it uses an existing healthy server at `BASE_URL` (default `http://127.0.0.1:3400`) or provisions a temporary migrated/seeded database and `next start` server, then removes the temporary database when done. It signs in with the owner credentials, records a 1280×800 Playwright video starting on the projects page, adds a visible cursor overlay for clicks and drags, trims the blank lead-in, and encodes `docs/screenshots/demo.gif` (960×600, 12 fps, under 4 MB). `DEMO_NO_SERVER=1` requires an already-running server; `SHOWCASE_EMAIL`, `SHOWCASE_PASSWORD`, and `SHOWCASE_PROJECT` override the login and target project.
 
 ### Regenerating the board showcase
 

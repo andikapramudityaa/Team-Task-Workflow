@@ -2,6 +2,12 @@
 
 A calm, focused web app that helps small teams organize projects, assign work, and move tasks from idea to done.
 
+## Demo
+
+![Animated demo: opening the Website Refresh project board, dragging a task to To Do, opening a task detail modal, and switching to dark mode](docs/screenshots/demo.gif)
+
+A 15-second walkthrough of the seeded **Website Refresh** board — drag a task between stages, open task details, and switch to dark mode. To regenerate it, build the app and run `npm run screenshots:demo` (needs Playwright Chromium, `ffmpeg`, and ImageMagick).
+
 ## Screenshots
 
 | Sign in | Projects |
